@@ -14,7 +14,19 @@ ghcr.io/robertishimurasousa/dev-python-data-science:1.0.0
 
 Keep packages such as NumPy, pandas, and scikit-learn in each project's `requirements.txt`. That lets two courses use different library versions with the same base image. Sign in to services such as Codex at runtime. The image contains no credentials.
 
-## Use the image in a project
+## .NET 10 for C# and ASP.NET Core
+
+The [.NET image](dotnet/.devcontainer/devcontainer.json) runs as `vscode` and includes the .NET 10 SDK, ASP.NET Core, Git, OpenSSL, jq, and Node.js 24 with npm and npx for tools such as Allure. VS Code installs C#, C# Dev Kit, and Codex on connection. Keep NuGet dependencies, API settings, ports, and secrets in the consuming project. Never commit secrets.
+
+```text
+ghcr.io/robertishimurasousa/dev-dotnet:latest
+```
+
+1. Copy the [.NET example](examples/dotnet/.devcontainer) to the project root as `.devcontainer` and replace `dev-my-project` with a unique Docker name. For Codex Desktop, merge the [agent instructions](examples/dotnet/AGENTS.md) into the project.
+2. The example runs `dotnet restore` when creating the container. If the root contains several solutions or projects, specify the target, for example `dotnet restore MyApp.slnx`. For an API, add its listening port to `forwardPorts`.
+3. Start Docker and run **Dev Containers: Reopen in Container** in VS Code. Run `dotnet build` and `dotnet test` in the container terminal. Use **Dev Containers: Rebuild Container** to pull the latest image and recreate the container.
+
+## Use the Python image in a project
 
 You need Docker, VS Code, and the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
 
@@ -35,17 +47,18 @@ For a course submission, you can keep new, untracked configuration files local b
 
 ## Build and test locally
 
-To work on the image itself, open `python-data-science/` in VS Code and run **Dev Containers: Reopen in Container**.
+To work on an image, open `dotnet/` or `python-data-science/` in VS Code and run **Dev Containers: Reopen in Container**.
 
-To test the image with a disposable project, run this command from the repository root with Docker running.
+To test an image with a disposable project, run the corresponding command from the repository root with Docker running.
 
 ```sh
 ./scripts/check-python.sh
+./scripts/check-dotnet.sh
 ```
 
-The script needs Docker, jq, and the Dev Container CLI. On macOS, it also checks the CLI bundled with the VS Code extension. If needed, run **Dev Containers: Install devcontainer CLI** from the Command Palette.
+Both scripts need Docker, jq, and the Dev Container CLI. On macOS, they also check the CLI bundled with the VS Code extension. If needed, run **Dev Containers: Install devcontainer CLI** from the Command Palette.
 
-The check builds the image, installs NumPy in a temporary project, runs pytest, executes code in a Jupyter kernel, and checks linting and formatting with Ruff. It removes the test project and container afterward. To use the local build in another project, set `"image": "dev-python-data-science:local"` in that project's configuration.
+The Python check installs NumPy, runs pytest, executes code in a Jupyter kernel, and checks linting and formatting with Ruff. The .NET check creates an xUnit project, verifies the SDK, ASP.NET Core and Node.js, then checks formatting, builds, and runs the tests. Both checks remove their temporary container and project. To try a local build, use `dev-python-data-science:local` or `dev-dotnet:local` as the project image and remove `--pull=always` from `runArgs` if present.
 
 ## Publish images
 

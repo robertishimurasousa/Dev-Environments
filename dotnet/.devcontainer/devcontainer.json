@@ -1,0 +1,25 @@
+{
+  "name": ".NET 10 • ASP.NET Core",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "options": [
+      "--annotation=index:org.opencontainers.image.description=.NET 10 Dev Container for C# and ASP.NET Core with Node.js 24, C# Dev Kit, and Codex for VS Code."
+    ]
+  },
+  "remoteUser": "vscode",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "-dbaeumer.vscode-eslint",
+        "ms-dotnettools.csdevkit",
+        "openai.chatgpt"
+      ],
+      "settings": {
+        "[csharp]": {
+          "editor.defaultFormatter": "ms-dotnettools.csharp",
+          "editor.formatOnSave": true
+        }
+      }
+    }
+  }
+}

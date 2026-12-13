@@ -1,0 +1,7 @@
+{
+  "name": ".NET 10 Project",
+  "image": "ghcr.io/robertishimurasousa/dev-dotnet:latest",
+  "runArgs": ["--name", "dev-my-project", "--pull=always"],
+  "postCreateCommand": "dotnet restore",
+  "waitFor": "postCreateCommand"
+}
