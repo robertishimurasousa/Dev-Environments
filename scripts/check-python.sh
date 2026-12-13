@@ -22,7 +22,7 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir "$project/.devcontainer"
-jq --arg image "$image" '.image = $image' \
+jq --arg image "$image" --arg name "dev-check-${project##*.}" '.image = $image | .runArgs[1] = $name' \
   examples/python-data-science/.devcontainer/devcontainer.json > "$project/.devcontainer/devcontainer.json"
 echo 'numpy==2.2.6' > "$project/requirements.txt"
 cat > "$project/test_course.py" <<'PY'

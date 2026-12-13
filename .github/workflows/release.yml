@@ -1,0 +1,55 @@
+name: Publicar versões estáveis
+
+on:
+  push:
+    branches: [main]
+    paths: ['*/release.json', '.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency: dev-environment-releases
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Associar versões a imagens já testadas
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in */release.json; do
+            env_name=${file%%/*}
+            [[ "$env_name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ && -f "$env_name/.devcontainer/devcontainer.json" ]]
+            version=$(jq -er '.version' "$file")
+            digest=$(jq -er '.digest' "$file")
+            [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+            [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+
+            image="ghcr.io/$(echo "$GITHUB_REPOSITORY_OWNER" | tr "[:upper:]" "[:lower:]")/dev-$env_name"
+            tag="$image:$version"
+            inspect=(docker buildx imagetools inspect --format '{{.Manifest.Digest}}')
+            if current=$("${inspect[@]}" "$tag" 2>&1); then
+              if [[ "$current" != "$digest" ]]; then
+                echo "::error::$tag já aponta para $current. Use outra versão."
+                exit 1
+              fi
+              echo "$tag já publicado."
+              continue
+            fi
+            # Só criar a tag se o registry confirmar que ela não existe.
+            [[ "$current" == *"$tag: not found"* ]] || { echo "$current" >&2; exit 1; }
+            docker buildx imagetools create --prefer-index=false -t "$tag" "$image@$digest"
+            [[ "$("${inspect[@]}" "$tag")" == "$digest" ]]
+          done
