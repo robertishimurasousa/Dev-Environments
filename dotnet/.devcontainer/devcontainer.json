@@ -6,11 +6,17 @@
       "--annotation=index:org.opencontainers.image.description=.NET 10 Dev Container for C# and ASP.NET Core with Node.js 24, C# Dev Kit, and Codex for VS Code."
     ]
   },
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": { "username": "vscode" },
+    "ghcr.io/devcontainers/features/node:2": { "version": "24" }
+  },
+  "containerUser": "vscode",
   "remoteUser": "vscode",
   "customizations": {
     "vscode": {
       "extensions": [
         "-dbaeumer.vscode-eslint",
+        "ms-dotnettools.csharp",
         "ms-dotnettools.csdevkit",
         "openai.chatgpt"
       ],

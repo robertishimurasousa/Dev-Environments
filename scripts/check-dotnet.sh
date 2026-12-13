@@ -19,7 +19,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker run --rm -v "$project:/project" -w /project "$image" dotnet new xunit -n Example -o . --no-restore
+docker run --rm --user vscode -v "$project:/project" -w /project "$image" dotnet new xunit -n Example -o . --no-restore
 mkdir "$project/.devcontainer"
 jq --arg image "$image" --arg name "dev-dotnet-check-${project##*.}" \
   '.image = $image | .runArgs = ["--name", $name]' \
