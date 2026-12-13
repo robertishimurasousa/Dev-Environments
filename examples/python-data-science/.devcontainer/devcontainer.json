@@ -1,0 +1,5 @@
+{
+  "name": "Projeto Python • Data Science",
+  "image": "ghcr.io/robertishimurasousa/dev-python-data-science:latest",
+  "postCreateCommand": "if [ -f requirements.txt ]; then python -m pip install -r requirements.txt && python -m pip check; fi"
+}
