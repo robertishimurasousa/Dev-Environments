@@ -1,6 +1,11 @@
 {
   "name": "Python 3.12 • Data Science",
-  "build": { "dockerfile": "Dockerfile" },
+  "build": {
+    "dockerfile": "Dockerfile",
+    "options": [
+      "--annotation=index:org.opencontainers.image.description=Python 3.12 Dev Container for data science and Jupyter notebooks in VS Code, with uv, pytest, Ruff, and the Codex extension."
+    ]
+  },
   "remoteUser": "vscode",
   "remoteEnv": {
     "PATH": "/opt/venv/bin:${containerEnv:PATH}"

@@ -1,55 +1,72 @@
-# Ambientes de desenvolvimento
+# Dev Environments
 
-Este repositório define imagens de Dev Containers. Cada curso usa um clone local no Mac e seu próprio container. As ferramentas comuns ficam na imagem e as bibliotecas da atividade ficam no `requirements.txt` do curso.
+Reusable VS Code Dev Containers for coursework and personal projects. Keep each Git clone on your computer and run its notebooks, tests, and development tools in a separate container.
 
-| Ambiente | Imagem no GitHub Container Registry |
-| --- | --- |
-| [Python 3.12 para Data Science](python-data-science/.devcontainer/devcontainer.json) | `ghcr.io/robertishimurasousa/dev-python-data-science:1.0.0` |
+## Python 3.12 for data science
 
-A imagem inclui pip, uv, pytest, Ruff e um kernel Python para notebooks. O VS Code recebe a configuração de Python, Pylance, Jupyter, Ruff e Codex quando abre o container. Cada container usa o usuário `vscode` e o interpretador `/opt/venv/bin/python`. Nenhum token ou login faz parte da imagem.
+The [Python image](python-data-science/.devcontainer/devcontainer.json) includes pip, uv, pytest, Ruff, and a Jupyter kernel. When you connect, VS Code installs the Python, Pylance, Jupyter, Ruff, and Codex extensions. The container runs as `vscode` and uses `/opt/venv/bin/python`.
 
-## Testar localmente antes de publicar
+[**Stable image on GitHub Container Registry**](https://github.com/robertishimurasousa/dev-environments/pkgs/container/dev-python-data-science) · [Release details](python-data-science/release.json)
 
-Com o Docker Desktop em execução, abra a pasta **`python-data-science/`** no VS Code e use **Dev Containers: Reopen in Container** para trabalhar na imagem.
+```text
+ghcr.io/robertishimurasousa/dev-python-data-science:1.0.0
+```
 
-Para construir a imagem local e testar um projeto descartável, execute na raiz deste repositório:
+Keep packages such as NumPy, pandas, and scikit-learn in each project's `requirements.txt`. That lets two courses use different library versions with the same base image. Sign in to services such as Codex at runtime. The image contains no credentials.
+
+## Use the image in a project
+
+You need Docker, VS Code, and the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
+
+1. Clone the project locally. Copy the [example `.devcontainer` folder](examples/python-data-science/.devcontainer) into the project root. If the project already has a configuration, merge the settings you need.
+2. In [`devcontainer.json`](examples/python-data-science/.devcontainer/devcontainer.json), replace `dev-my-project` in `runArgs` with a unique Docker name for this clone. Use lowercase letters and hyphens, as in `dev-machine-learning-examples`. The separate `name` field sets the display name in VS Code.
+3. Start Docker, open the project in VS Code, and run **Dev Containers: Reopen in Container**. If the image is private, sign in to GHCR first with an account that has read access.
+4. For notebooks, choose **Select Kernel → Python Environments** and select `/opt/venv/bin/python`. For Codex Desktop, open the same local folder and merge the [example agent instructions](examples/python-data-science/AGENTS.md) into the project's `AGENTS.md`.
+
+The example installs `requirements.txt` from the project root when the container is created. If your course uses another package manager, adjust `postCreateCommand`. After editing `requirements.txt`, run the following command in the container terminal.
+
+```sh
+python -m pip install -r requirements.txt
+```
+
+Use **Dev Containers: Rebuild Container** to start fresh. Record any packages you want to keep in the project's dependency file before rebuilding.
+
+For a course submission, you can keep new, untracked configuration files local by adding their paths to the clone's `.git/info/exclude`.
+
+## Build and test locally
+
+To work on the image itself, open `python-data-science/` in VS Code and run **Dev Containers: Reopen in Container**.
+
+To test the image with a disposable project, run this command from the repository root with Docker running.
 
 ```sh
 ./scripts/check-python.sh
 ```
 
-O script usa Docker, jq e a CLI do Dev Containers. No Mac, ele também procura a CLI fornecida pela extensão do VS Code. Se necessário, use **Dev Containers: Install devcontainer CLI**. O teste instala NumPy no container do exemplo, executa pytest, inicia um kernel Jupyter e verifica o código com Ruff. Ao terminar, remove o projeto temporário e seu container. A imagem `dev-python-data-science:local` fica disponível.
+The script needs Docker, jq, and the Dev Container CLI. On macOS, it also checks the CLI bundled with the VS Code extension. If needed, run **Dev Containers: Install devcontainer CLI** from the Command Palette.
 
-## Usar em um curso
+The check builds the image, installs NumPy in a temporary project, runs pytest, executes code in a Jupyter kernel, and checks linting and formatting with Ruff. It removes the test project and container afterward. To use the local build in another project, set `"image": "dev-python-data-science:local"` in that project's configuration.
 
-1. Clone o projeto do curso no Mac. Copie a pasta [`.devcontainer`](examples/python-data-science/.devcontainer) para a raiz do clone. Em `runArgs`, troque `dev-meu-projeto` por `dev-<nome-do-projeto>`, em minúsculas e com hífens. Para Machine Learning Examples, use `dev-machine-learning-examples`. Use um nome único por clone no Docker. Se já existir uma configuração, incorpore apenas os ajustes necessários.
-2. Antes da primeira publicação no GHCR, use `"image": "dev-python-data-science:local"` na cópia de `devcontainer.json`. Depois da publicação, use a referência do [exemplo](examples/python-data-science/.devcontainer/devcontainer.json). Se o pacote for privado, autentique o Docker no GHCR com uma conta que possa lê-lo.
-3. Abra o clone no VS Code e selecione **Dev Containers: Reopen in Container**. O comando de criação instala o `requirements.txt` da raiz, se existir. Para projetos que usam outro gerenciador, adapte o `postCreateCommand` às instruções do curso.
-4. Nos notebooks, selecione o kernel de `/opt/venv/bin/python`. Para o Codex Desktop, abra a mesma pasta local e incorpore o [AGENTS.md de exemplo](examples/python-data-science/AGENTS.md) às instruções do projeto.
+## Publish images
 
-Se não quiser incluir esses arquivos na entrega, adicione os caminhos locais novos ao `.git/info/exclude` do clone, desde que os arquivos ainda não sejam rastreados pelo Git.
+The [prebuild workflow](.github/workflows/prebuild.yml) uses the GitHub Actions token with permission to write packages. The repository must allow Actions to create packages in GHCR.
 
-Quando o `requirements.txt` mudar, rode `python -m pip install -r requirements.txt` no terminal do container. Para começar do zero, use **Dev Containers: Rebuild Container**. Instalações manuais fora do arquivo de dependências se perdem na recriação.
-
-## Publicar e atualizar
-
-O [workflow de prebuild](.github/workflows/prebuild.yml) usa o token temporário do GitHub Actions com permissão de escrita em pacotes. A primeira publicação ocorre com o primeiro push da configuração para `main`, se o repositório permitir a execução do workflow e a criação de pacotes.
-
-| Evento | Comportamento |
+| Event | Result |
 | --- | --- |
-| Pull request | Valida o build dos ambientes alterados em AMD64, sem publicar. |
-| Push na main | Publica os ambientes alterados para Linux AMD64 e ARM64. |
-| Alteração no workflow | Reconstrói todos os ambientes. |
-| Execução manual na main ou mensal, no dia 1 | Recria e publica todos os ambientes. |
+| Pull request | Build changed environments on Linux AMD64 without publishing. |
+| Push to `main` | Publish changed environments for Linux AMD64 and ARM64. |
+| Change to the prebuild workflow | Include every environment in the build. |
+| Manual run on `main` or monthly run on the first day | Rebuild and publish every environment. |
 
-Cada publicação gera as tags `latest`, `sha-<commit>` e `run-<id>-<tentativa>`. A mesma revisão pode ser reconstruída com uma imagem base mais recente. Para reproduzir uma entrega, guarde o digest da imagem (`ghcr.io/robertishimurasousa/dev-python-data-science@sha256:…`) e fixe as versões das bibliotecas do curso.
+Each published build gets three tags, `latest`, `sha-<commit>`, and `run-<id>-<attempt>`. A rebuild of the same commit can pick up a newer base image. To reproduce a project, pin both the image digest and the project dependencies.
 
-### Versões estáveis
+### Release a stable version
 
-O [workflow de versões](.github/workflows/release.yml) lê o arquivo [release.json](python-data-science/release.json) de cada ambiente. Um push que altera esse arquivo na `main` publica uma tag para a imagem já testada, preservando o digest e as duas arquiteturas. Se a versão existir com outro digest, o workflow falha. Os builds mensais continuam atualizando `latest`.
+1. Test the desired build. For the Python image, run `docker buildx imagetools inspect ghcr.io/robertishimurasousa/dev-python-data-science:latest` and copy the top-level digest for the entire multi-platform image.
+2. Update `version` and `digest` in the environment's [release.json](python-data-science/release.json). Use a patch version such as `1.0.1` for fixes, a minor version such as `1.1.0` for compatible features, or a major version such as `2.0.0` for breaking changes.
+3. Push the change to `main`. The [release workflow](.github/workflows/release.yml) assigns the version tag to the tested image, preserving its digest and both architectures. It fails if the tag already points to a different digest. Monthly prebuilds continue to update `latest` independently.
+4. Update the full `image:version@sha256:…` reference in each project that needs the release, then rebuild its container.
 
-1. Teste o build desejado e consulte o digest do índice multiplataforma com `docker buildx imagetools inspect ghcr.io/robertishimurasousa/dev-python-data-science:latest`.
-2. Atualize `version` e `digest` no arquivo de release. Use `1.0.1` para correções, `1.1.0` para recursos compatíveis ou `2.0.0` para mudanças incompatíveis.
-3. Nos projetos que vão adotar a versão, atualize a referência completa `imagem:versão@sha256:…` e recrie o container. O digest garante que o Docker execute o conteúdo escolhido.
+### Add an environment
 
-Para adicionar outro ambiente, crie `<nome>/.devcontainer/devcontainer.json` na raiz. Use letras minúsculas, números e hífens. Mantenha os arquivos de build na mesma pasta `.devcontainer`. O workflow descobre o novo ambiente e publica `dev-<nome>`. A pasta `examples/` contém somente modelos de consumo.
+Create `<name>/.devcontainer/devcontainer.json` at the repository root. Use lowercase letters, digits, and hyphens for the name. Keep build files in the same `.devcontainer` directory. The prebuild workflow discovers the environment and publishes `dev-<name>`. The `examples/` directory holds project templates.
