@@ -1,0 +1,10 @@
+# Only the development tools and prompt belong in the image build context.
+**
+!common/
+!common/terminal/
+!common/terminal/curso.omp.json
+!common/terminal/setup.sh
+!common/terminal/install.sh
+!python-data-science/
+!python-data-science/.devcontainer/
+!python-data-science/.devcontainer/requirements.txt

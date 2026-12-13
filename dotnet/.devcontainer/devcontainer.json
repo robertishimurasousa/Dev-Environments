@@ -2,6 +2,7 @@
   "name": ".NET 10 • ASP.NET Core",
   "build": {
     "dockerfile": "Dockerfile",
+    "context": "../..",
     "options": [
       "--annotation=index:org.opencontainers.image.description=.NET 10 Dev Container for C# and ASP.NET Core with Node.js 24, C# Dev Kit, and Codex for VS Code."
     ]
@@ -11,6 +12,7 @@
     "ghcr.io/devcontainers/features/node:2": { "version": "24" }
   },
   "containerUser": "vscode",
+  "onCreateCommand": "sh /usr/local/share/dev-prompt/setup.sh",
   "remoteUser": "vscode",
   "customizations": {
     "vscode": {

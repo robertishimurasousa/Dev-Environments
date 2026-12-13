@@ -27,6 +27,10 @@ jq --arg image "$image" --arg name "dev-dotnet-check-${project##*.}" \
 devcontainer up --workspace-folder "$project"
 devcontainer exec --workspace-folder "$project" bash -ec '
   test "$(id -un)" = vscode
+  oh-my-posh version
+  test -r /usr/local/share/dev-prompt/curso.omp.json
+  test "$(grep -c "oh-my-posh init bash" ~/.bashrc)" = 1
+  test "$(grep -c "oh-my-posh init zsh" ~/.zshrc)" = 1
   dotnet --version | grep "^10\.0\."
   dotnet --list-runtimes | grep "^Microsoft.AspNetCore.App 10\.0\."
   node --version | grep "^v24\."

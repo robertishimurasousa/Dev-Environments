@@ -2,6 +2,14 @@
 
 Reusable VS Code Dev Containers for coursework and personal projects. Keep each Git clone on your computer and run its notebooks, tests, and development tools in a separate container.
 
+## Terminal theme
+
+The Python and .NET images include [Oh My Posh](https://ohmyposh.dev/) and a [shared theme](common/terminal/curso.omp.json). Interactive Bash and Zsh terminals show the user, current folder, Git branch, detected Python or .NET version, and the last command's status. A blue check indicates success. A red cross shows the exit code.
+
+Install a [Nerd Font](https://ohmyposh.dev/docs/installation/fonts) on the computer displaying the terminal. On macOS, run `brew install --cask font-meslo-lg-nerd-font`. In VS Code user settings, set `terminal.integrated.fontFamily` to `MesloLGM Nerd Font, monospace`. After rebuilding an existing Dev Container, open a new terminal. To use the original prompt, set `DISABLE_DEV_PROMPT=1` before starting the shell.
+
+The [installer](common/terminal/install.sh) verifies the Linux release checksum for each architecture. The [setup script](common/terminal/setup.sh) runs once per container under the remote user. Changes to `common/terminal/` or the build context allowlist in `.dockerignore` trigger both image builds.
+
 ## Python 3.12 for data science
 
 The [Python image](python-data-science/.devcontainer/devcontainer.json) includes pip, uv, pytest, Ruff, and a Jupyter kernel. When you connect, VS Code installs the Python, Pylance, Jupyter, Ruff, and Codex extensions. The container runs as `vscode` and uses `/opt/venv/bin/python`.

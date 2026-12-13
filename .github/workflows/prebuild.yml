@@ -2,10 +2,10 @@ name: Prebuild de ambientes
 
 on:
   pull_request:
-    paths: ['*/.devcontainer/**', '.github/workflows/prebuild.yml']
+    paths: ['*/.devcontainer/**', 'common/terminal/**', '.dockerignore', '.github/workflows/prebuild.yml']
   push:
     branches: [main]
-    paths: ['*/.devcontainer/**', '.github/workflows/prebuild.yml']
+    paths: ['*/.devcontainer/**', 'common/terminal/**', '.dockerignore', '.github/workflows/prebuild.yml']
   workflow_dispatch:
   schedule:
     - cron: '17 6 1 * *'
@@ -35,7 +35,9 @@ jobs:
           }
           all=true
           if [[ -n "$BASE" ]] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            if ! changed .github/workflows/prebuild.yml; then all=false; fi
+            if ! changed .github/workflows/prebuild.yml && ! changed common/terminal && ! changed .dockerignore; then
+              all=false
+            fi
           fi
           shopt -s nullglob
           selected=()

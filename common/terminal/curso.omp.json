@@ -1,0 +1,102 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 4,
+  "final_space": true,
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "session",
+          "style": "diamond",
+          "leading_diamond": "\ue0b6",
+          "foreground": "#372810",
+          "background": "#F7BC43",
+          "template": " {{ .UserName }} "
+        },
+        {
+          "type": "path",
+          "style": "diamond",
+          "foreground": "#FFFFFF",
+          "background": "#EC7D23",
+          "template": "<#17202C>\ue0b0</> \uf07b  {{ .Path }} ",
+          "options": {
+            "style": "folder"
+          }
+        },
+        {
+          "type": "git",
+          "style": "diamond",
+          "foreground": "#FFFFFF",
+          "background": "#8054B3",
+          "template": "<#17202C>\ue0b0</> \ue0a0 {{ trunc 24 .HEAD }} ",
+          "options": {
+            "branch_icon": "",
+            "fetch_status": false
+          }
+        },
+        {
+          "type": "python",
+          "style": "diamond",
+          "foreground": "#FFFFFF",
+          "background": "#247650",
+          "template": "<#17202C>\ue0b0</> Python {{ .Full }} ",
+          "options": {
+            "display_mode": "files",
+            "fetch_virtual_env": false,
+            "extensions": [
+              "*.py",
+              "*.ipynb",
+              "pyproject.toml",
+              "requirements.txt"
+            ]
+          }
+        },
+        {
+          "type": "dotnet",
+          "style": "diamond",
+          "foreground": "#FFFFFF",
+          "background": "#247650",
+          "template": "<#17202C>\ue0b0</> .NET {{ .Full }} ",
+          "options": {
+            "display_mode": "files",
+            "extensions": [
+              "*.csproj",
+              "*.fsproj",
+              "*.sln",
+              "*.slnx",
+              "global.json",
+              "*.cs"
+            ]
+          }
+        },
+        {
+          "type": "status",
+          "style": "diamond",
+          "trailing_diamond": "\ue0b4",
+          "foreground": "#FFFFFF",
+          "background": "#509DDF",
+          "background_templates": [
+            "{{ if ne .Code 0 }}#C3384B{{ end }}"
+          ],
+          "template": "<#17202C>\ue0b0</> {{ if eq .Code 0 }}\uf00c{{ else }}\uf00d {{ .Code }}{{ end }} ",
+          "options": {
+            "always_enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "rprompt",
+      "segments": [
+        {
+          "type": "shell",
+          "style": "plain",
+          "foreground": "#65B8F3",
+          "template": " <#D8DEE9>in</> {{ .Name }} "
+        }
+      ]
+    }
+  ]
+}
