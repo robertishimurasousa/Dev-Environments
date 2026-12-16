@@ -24,7 +24,7 @@ The [installer](common/terminal/install.sh) verifies the Linux release checksum 
 
 ## Python 3.12 for data science
 
-The [Python image](python-data-science/.devcontainer/devcontainer.json) includes pip, uv, pytest, Ruff, and a Jupyter kernel. When you connect, VS Code installs the Python, Pylance, Jupyter, Ruff, and Codex extensions. The container runs as `vscode` and uses `/opt/venv/bin/python`.
+The [Python image](python-data-science/.devcontainer/devcontainer.json) includes pip, uv, pytest, Ruff, and a Jupyter kernel. When you connect, VS Code installs the Python, Pylance, Jupyter, Ruff, GitHub Pull Requests, and Codex extensions. The container runs as `vscode` and uses `/opt/venv/bin/python`.
 
 [**Stable image on GitHub Container Registry**](https://github.com/robertishimurasousa/dev-environments/pkgs/container/dev-python-data-science) · [Release details](python-data-science/release.json)
 
@@ -36,7 +36,7 @@ Keep packages such as NumPy, pandas, and scikit-learn in each project's `require
 
 ## .NET 10 for C# and ASP.NET Core
 
-The [.NET image](dotnet/.devcontainer/devcontainer.json) runs as `vscode` and includes the .NET 10 SDK, ASP.NET Core, Git, OpenSSL, jq, and Node.js 24 with npm and npx for tools such as Allure. VS Code installs C#, C# Dev Kit, and Codex on connection. Keep NuGet dependencies, API settings, ports, and secrets in the consuming project. Never commit secrets.
+The [.NET image](dotnet/.devcontainer/devcontainer.json) runs as `vscode` and includes the .NET 10 SDK, ASP.NET Core, Git, OpenSSL, jq, and Node.js 24 with npm and npx for tools such as Allure. VS Code installs C#, C# Dev Kit, GitHub Pull Requests, and Codex on connection. Keep NuGet dependencies, API settings, ports, and secrets in the consuming project. Never commit secrets.
 
 ```text
 ghcr.io/robertishimurasousa/dev-dotnet:latest

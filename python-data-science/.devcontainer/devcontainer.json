@@ -21,6 +21,7 @@
         "ms-python.vscode-pylance",
         "ms-toolsai.jupyter",
         "charliermarsh.ruff",
+        "GitHub.vscode-pull-request-github",
         "openai.chatgpt"
       ],
       "settings": {
