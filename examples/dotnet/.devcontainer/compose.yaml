@@ -1,0 +1,13 @@
+name: fiap
+
+services:
+  my-project:
+    image: ghcr.io/robertishimurasousa/dev-dotnet:latest
+    pull_policy: always
+    container_name: dev-fiap-my-project
+    user: vscode
+    init: true
+    command: sleep infinity
+    network_mode: bridge
+    volumes:
+      - ../:/workspaces/my-project

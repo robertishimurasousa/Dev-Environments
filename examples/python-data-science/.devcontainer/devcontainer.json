@@ -1,6 +1,11 @@
 {
   "name": "Python Data Science Project",
-  "image": "ghcr.io/robertishimurasousa/dev-python-data-science:1.0.0@sha256:bb21245717050c065fc84c26065786ddbc5e4ae4d951221f2b6c156369f32a46",
-  "runArgs": ["--name", "dev-my-project"],
+  "dockerComposeFile": "compose.yaml",
+  "service": "my-project",
+  "runServices": [
+    "my-project"
+  ],
+  "shutdownAction": "none",
+  "workspaceFolder": "/workspaces/my-project",
   "postCreateCommand": "if [ -f requirements.txt ]; then python -m pip install -r requirements.txt && python -m pip check; fi"
 }

@@ -2,6 +2,18 @@
 
 Reusable VS Code Dev Containers for coursework and personal projects. Keep each Git clone on your computer and run its notebooks, tests, and development tools in a separate container.
 
+## Group Dev Containers in Docker Desktop
+
+Copy the full `.devcontainer` folder from the [.NET example](examples/dotnet/.devcontainer) or the [Python example](examples/python-data-science/.devcontainer). Each repository defines one service. Docker Desktop groups services by the Compose project name, such as `fiap` or `udacity`. You can use either image in any group.
+
+1. Set the top-level `name` in `compose.yaml` to the institution in lowercase. Use the same prefix in `container_name`, for example `dev-fiap-pos-tech-5nett-fase4`.
+2. Replace every occurrence of `my-project` in both files with a unique service name within the group, such as `pos-tech-5nett-fase4`. This keeps the service, `runServices`, bind mount and workspace path in sync. Give a second clone its own service name.
+3. Set the display name in `devcontainer.json`, then open the repository in VS Code and run **Dev Containers: Reopen in Container**. Use **Rebuild Container** to migrate an existing setup.
+
+Each window starts its own service. Closing VS Code leaves it running because `shutdownAction` is `none`. Stop a single project with `docker stop dev-fiap-pos-tech-5nett-fase4` or use the individual row in Docker Desktop. The group controls act on all its containers. Compose may report other courses as orphans because each clone has its own file. Avoid `--remove-orphans` for these groups.
+
+Keep application stacks in separate Compose projects. The examples use Docker's default bridge and do not publish host ports. Configure `forwardPorts` in VS Code as needed.
+
 ## Terminal theme
 
 The Python and .NET images include [Oh My Posh](https://ohmyposh.dev/) and a [shared theme](common/terminal/curso.omp.json). Interactive Bash and Zsh terminals show the user, current folder, Git branch, detected Python or .NET version, and the last command's status. A blue check indicates success. A red cross shows the exit code.
@@ -30,7 +42,7 @@ The [.NET image](dotnet/.devcontainer/devcontainer.json) runs as `vscode` and in
 ghcr.io/robertishimurasousa/dev-dotnet:latest
 ```
 
-1. Copy the [.NET example](examples/dotnet/.devcontainer) to the project root as `.devcontainer` and replace `dev-my-project` with a unique Docker name. For Codex Desktop, merge the [agent instructions](examples/dotnet/AGENTS.md) into the project.
+1. Copy the [.NET example](examples/dotnet/.devcontainer) to the project root as `.devcontainer` and [configure the group and service](#group-dev-containers-in-docker-desktop). For Codex Desktop, merge the [agent instructions](examples/dotnet/AGENTS.md) into the project.
 2. The example runs `dotnet restore` when creating the container. If the root contains several solutions or projects, specify the target, for example `dotnet restore MyApp.slnx`. For an API, add its listening port to `forwardPorts`.
 3. Start Docker and run **Dev Containers: Reopen in Container** in VS Code. Run `dotnet build` and `dotnet test` in the container terminal. Use **Dev Containers: Rebuild Container** to pull the latest image and recreate the container.
 
@@ -39,7 +51,7 @@ ghcr.io/robertishimurasousa/dev-dotnet:latest
 You need Docker, VS Code, and the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
 
 1. Clone the project locally. Copy the [example `.devcontainer` folder](examples/python-data-science/.devcontainer) into the project root. If the project already has a configuration, merge the settings you need.
-2. In [`devcontainer.json`](examples/python-data-science/.devcontainer/devcontainer.json), replace `dev-my-project` in `runArgs` with a unique Docker name for this clone. Use lowercase letters and hyphens, as in `dev-machine-learning-examples`. The separate `name` field sets the display name in VS Code.
+2. [Configure the group and service](#group-dev-containers-in-docker-desktop) in both files. The Python example defaults to `udacity`.
 3. Start Docker, open the project in VS Code, and run **Dev Containers: Reopen in Container**. If the image is private, sign in to GHCR first with an account that has read access.
 4. For notebooks, choose **Select Kernel → Python Environments** and select `/opt/venv/bin/python`. For Codex Desktop, open the same local folder and merge the [example agent instructions](examples/python-data-science/AGENTS.md) into the project's `AGENTS.md`.
 
@@ -64,9 +76,9 @@ To test an image with a disposable project, run the corresponding command from t
 ./scripts/check-dotnet.sh
 ```
 
-Both scripts need Docker, jq, and the Dev Container CLI. On macOS, they also check the CLI bundled with the VS Code extension. If needed, run **Dev Containers: Install devcontainer CLI** from the Command Palette.
+Both scripts need Docker with Compose, and the Dev Container CLI. On macOS, they also check the CLI bundled with the VS Code extension. If needed, run **Dev Containers: Install devcontainer CLI** from the Command Palette.
 
-The Python check installs NumPy, runs pytest, executes code in a Jupyter kernel, and checks linting and formatting with Ruff. The .NET check creates an xUnit project, verifies the SDK, ASP.NET Core and Node.js, then checks formatting, builds, and runs the tests. Both checks remove their temporary container and project. To try a local build, use `dev-python-data-science:local` or `dev-dotnet:local` as the project image and remove `--pull=always` from `runArgs` if present.
+The Python check installs NumPy, runs pytest, executes code in a Jupyter kernel, and checks linting and formatting with Ruff. The .NET check creates an xUnit project, verifies the SDK, ASP.NET Core and Node.js, then checks formatting, builds, and runs the tests. Both checks remove their temporary container and project. To try a local build, use `dev-python-data-science:local` or `dev-dotnet:local` as the service image in `.devcontainer/compose.yaml` and set `pull_policy: never`.
 
 ## Publish images
 

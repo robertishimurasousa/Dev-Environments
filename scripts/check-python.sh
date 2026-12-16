@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$PATH:$HOME/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-containers/cli-bin"
-for tool in docker devcontainer jq; do
+for tool in docker devcontainer; do
   command -v "$tool" >/dev/null || { echo "Comando ausente: $tool" >&2; exit 1; }
 done
 
@@ -21,9 +21,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-mkdir "$project/.devcontainer"
-jq --arg image "$image" --arg name "dev-check-${project##*.}" '.image = $image | .runArgs[1] = $name' \
-  examples/python-data-science/.devcontainer/devcontainer.json > "$project/.devcontainer/devcontainer.json"
+bash scripts/prepare-example.sh examples/python-data-science/.devcontainer "$project" "$image"
 echo 'numpy==2.2.6' > "$project/requirements.txt"
 cat > "$project/test_course.py" <<'PY'
 import sys

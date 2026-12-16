@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$PATH:$HOME/Library/Application Support/Code/User/globalStorage/ms-vscode-remote.remote-containers/cli-bin"
-for tool in docker devcontainer jq; do
+for tool in docker devcontainer; do
   command -v "$tool" >/dev/null || { echo "Missing command: $tool" >&2; exit 1; }
 done
 
@@ -20,10 +20,7 @@ cleanup() {
 trap cleanup EXIT
 
 docker run --rm --user vscode -v "$project:/project" -w /project "$image" dotnet new xunit -n Example -o . --no-restore
-mkdir "$project/.devcontainer"
-jq --arg image "$image" --arg name "dev-dotnet-check-${project##*.}" \
-  '.image = $image | .runArgs = ["--name", $name]' \
-  examples/dotnet/.devcontainer/devcontainer.json > "$project/.devcontainer/devcontainer.json"
+bash scripts/prepare-example.sh examples/dotnet/.devcontainer "$project" "$image"
 devcontainer up --workspace-folder "$project"
 devcontainer exec --workspace-folder "$project" bash -ec '
   test "$(id -un)" = vscode

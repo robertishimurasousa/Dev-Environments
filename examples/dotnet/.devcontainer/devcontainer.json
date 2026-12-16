@@ -1,7 +1,12 @@
 {
   "name": ".NET 10 Project",
-  "image": "ghcr.io/robertishimurasousa/dev-dotnet:latest",
-  "runArgs": ["--name", "dev-my-project", "--pull=always"],
+  "dockerComposeFile": "compose.yaml",
+  "service": "my-project",
+  "runServices": [
+    "my-project"
+  ],
+  "shutdownAction": "none",
+  "workspaceFolder": "/workspaces/my-project",
   "postCreateCommand": "dotnet restore",
   "waitFor": "postCreateCommand"
 }
