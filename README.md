@@ -29,7 +29,7 @@ The [Python image](python-data-science/.devcontainer/devcontainer.json) includes
 [**Stable image on GitHub Container Registry**](https://github.com/robertishimurasousa/dev-environments/pkgs/container/dev-python-data-science) · [Release details](python-data-science/release.json)
 
 ```text
-ghcr.io/robertishimurasousa/dev-python-data-science:1.0.0
+ghcr.io/robertishimurasousa/dev-python-data-science:1.1.0
 ```
 
 Keep packages such as NumPy, pandas, and scikit-learn in each project's `requirements.txt`. That lets two courses use different library versions with the same base image. Sign in to services such as Codex at runtime. The image contains no credentials.
