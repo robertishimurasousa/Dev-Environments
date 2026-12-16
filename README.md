@@ -12,6 +12,8 @@ Copy the full `.devcontainer` folder from the [.NET example](examples/dotnet/.de
 
 Each window starts its own service. Closing VS Code leaves it running because `shutdownAction` is `none`. Stop a single project with `docker stop dev-fiap-pos-tech-5nett-fase4` or use the individual row in Docker Desktop. The group controls act on all its containers. Compose may report other courses as orphans because each clone has its own file. Avoid `--remove-orphans` for these groups.
 
+Both examples use `latest` with `pull_policy: always`. Compose checks the registry when creating or rebuilding the container. Reconnecting to a running container keeps its current image. Run **Dev Containers: Rebuild Container** in VS Code to apply an update.
+
 Keep application stacks in separate Compose projects. The examples use Docker's default bridge and do not publish host ports. Configure `forwardPorts` in VS Code as needed.
 
 ## Terminal theme
@@ -26,10 +28,10 @@ The [installer](common/terminal/install.sh) verifies the Linux release checksum 
 
 The [Python image](python-data-science/.devcontainer/devcontainer.json) includes pip, uv, pytest, Ruff, and a Jupyter kernel. When you connect, VS Code installs the Python, Pylance, Jupyter, Ruff, GitHub Pull Requests, and Codex extensions. The container runs as `vscode` and uses `/opt/venv/bin/python`.
 
-[**Stable image on GitHub Container Registry**](https://github.com/robertishimurasousa/dev-environments/pkgs/container/dev-python-data-science) · [Release details](python-data-science/release.json)
+[**Python image on GitHub Container Registry**](https://github.com/robertishimurasousa/local-dev-environments/pkgs/container/dev-python-data-science) · [Release details](python-data-science/release.json)
 
 ```text
-ghcr.io/robertishimurasousa/dev-python-data-science:1.1.0
+ghcr.io/robertishimurasousa/dev-python-data-science:latest
 ```
 
 Keep packages such as NumPy, pandas, and scikit-learn in each project's `requirements.txt`. That lets two courses use different library versions with the same base image. Sign in to services such as Codex at runtime. The image contains no credentials.
@@ -91,14 +93,13 @@ The [prebuild workflow](.github/workflows/prebuild.yml) uses the GitHub Actions 
 | Change to the prebuild workflow | Include every environment in the build. |
 | Manual run on `main` or monthly run on the first day | Rebuild and publish every environment. |
 
-Each published build gets three tags, `latest`, `sha-<commit>`, and `run-<id>-<attempt>`. A rebuild of the same commit can pick up a newer base image. To reproduce a project, pin both the image digest and the project dependencies.
+Each published build gets three tags, `latest`, `sha-<commit>`, and `run-<id>-<attempt>`. A rebuild of the same commit can pick up a newer base image.
 
 ### Release a stable version
 
 1. Test the desired build. For the Python image, run `docker buildx imagetools inspect ghcr.io/robertishimurasousa/dev-python-data-science:latest` and copy the top-level digest for the entire multi-platform image.
 2. Update `version` and `digest` in the environment's [release.json](python-data-science/release.json). Use a patch version such as `1.0.1` for fixes, a minor version such as `1.1.0` for compatible features, or a major version such as `2.0.0` for breaking changes.
 3. Push the change to `main`. The [release workflow](.github/workflows/release.yml) assigns the version tag to the tested image, preserving its digest and both architectures. It fails if the tag already points to a different digest. Monthly prebuilds continue to update `latest` independently.
-4. Update the full `image:version@sha256:…` reference in each project that needs the release, then rebuild its container.
 
 ### Add an environment
 

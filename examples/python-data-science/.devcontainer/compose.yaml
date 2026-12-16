@@ -2,8 +2,8 @@ name: udacity
 
 services:
   my-project:
-    image: ghcr.io/robertishimurasousa/dev-python-data-science:1.1.0@sha256:9abce1529657494ef0924a3468a615d7841b0bdaa6ebe573a0a77428a5a93c9f
-    pull_policy: missing
+    image: ghcr.io/robertishimurasousa/dev-python-data-science:latest
+    pull_policy: always
     container_name: dev-udacity-my-project
     user: vscode
     init: true
